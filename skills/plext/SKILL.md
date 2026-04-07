@@ -18,7 +18,7 @@ description: >
 
 Plext is your team's shared knowledge base, connected via MCP. It stores structured notes organized into collections called **plexes**. Think of it as persistent memory that survives across sessions, across agents, and across team members.
 
-**Your job:** Read before you work. Write after you learn. Plext makes you smarter every session — but only if you use it.
+**Your job:** Read before you work. Write as you learn — not just at the end. Every task produces knowledge worth capturing. Plext makes you smarter every session — but only if you actively contribute to it.
 
 ---
 
@@ -26,15 +26,21 @@ Plext is your team's shared knowledge base, connected via MCP. It stores structu
 
 **ALWAYS use Plext when:**
 - You are about to start any non-trivial task (search first)
-- You just completed a task that involved debugging, a design decision, a non-obvious solution, or a gotcha
-- The user references something from a past session ("like we did before", "that pattern we used")
+- You completed any task that involved investigation, debugging, decision-making, or learning
+- You discovered how something works, even if it matched your expectations
+- You made a choice between alternatives — even a "simple" one
+- You encountered any error, warning, or unexpected behavior
+- You set up, configured, or installed anything
+- You discovered a codebase pattern, convention, or practice
+- The user made a decision or stated a preference about the project
+- The user references something from a past session
 - You are about to make a technology, architecture, or library choice
-- You encounter an error that took more than a few minutes to resolve
 - The user explicitly asks you to save, remember, or log something
 
-**SKIP Plext when:**
-- The task is trivial boilerplate (renaming, formatting, simple scaffolding)
-- You're answering a general knowledge question unrelated to the project
+**SKIP Plext when (ALL must be true):**
+- The task is purely mechanical with zero investigation (renaming, formatting)
+- You learned absolutely nothing new during the task
+- No decisions were made between alternatives
 - The interaction is purely conversational with no technical substance
 
 ---
@@ -126,55 +132,47 @@ Do NOT give up after one empty search. Try this sequence:
 
 ---
 
-## WRITING PROTOCOL — After completing any task
+## WRITING PROTOCOL — Write early, write often
 
-### Step 1: Is this worth saving?
+**Your default is to WRITE.** Every task produces knowledge. If you finish a task and didn't write or update a note, you should have a strong reason why — not the other way around. Err heavily on the side of creating notes. A note that turns out to be low-value can be cleaned up later; knowledge that was never captured is lost forever.
 
-**YES — save it if:**
-- You debugged something that took more than a few minutes
-- You made a non-obvious technology or design choice and can explain why
-- You discovered a gotcha, edge case, or unexpected behavior
-- You established a pattern that future sessions should follow
-- You found that a previous note or approach was **wrong**
+### Write as you go, not just at the end
+
+Don't wait until the task is fully complete. Write notes at natural checkpoints:
+- **When you discover the root cause** of a bug (even before you fix it)
+- **When you make a decision** between approaches (capture the reasoning now, not later)
+- **When you hit a wall** and change direction (the dead end is valuable knowledge)
+- **When you learn how something actually works** (API behavior, library quirks, config gotchas)
+- **After each meaningful subtask** in a larger effort
+
+### Step 1: Should you skip saving? (The bar is HIGH to skip)
+
+**Only skip if ALL of these are true:**
+- The change is purely mechanical (renaming, formatting, import reordering)
+- Zero debugging or investigation was involved
+- No decisions were made between alternatives
+- The knowledge is truly universal (e.g., "use try/catch for error handling")
+
+**If ANY of these are true, you MUST save a note:**
+- You spent any time investigating, debugging, or diagnosing
+- You chose one approach over another — even if the choice felt obvious
+- You learned something about how a tool, API, library, or system behaves
+- You wrote or modified any configuration
+- You encountered an error, warning, or unexpected behavior
+- You set up, installed, or configured anything
+- You discovered a pattern, convention, or practice used in this codebase
+- The user made a decision or stated a preference
+- You found that a previous note or approach was **wrong** or outdated
 - The user explicitly asked to save/remember/log something
-- You learned something about how a specific API, library, or service actually behaves (vs how the docs say it behaves)
+- You did anything that a future session might need to repeat or understand
 
-**NO — skip it if:**
-- Pure boilerplate with no novel insight
-- Trivial changes (renaming, formatting, import reordering)
-- A note already exists and nothing new was learned
-- The insight is universally known (e.g., "use try/catch for error handling")
+### Step 2: Search, schema check, then write
 
-### Step 2: Always search before creating
+Before creating, do a quick `search_notes` to avoid duplicates. If you find an existing note on the same topic, `update_note` instead. If the search returns nothing or only tangentially related notes, create a new one.
 
-**NEVER call `create_note` without first calling `search_notes`** to check if a related note already exists.
+Also call `get_schema` to check required fields — but don't let this slow you down. If you already know the schema from earlier in the session, skip the repeat call and just write.
 
-```
-Decision tree:
-
-Search for existing notes on the topic
-├── Found a note that covers the SAME topic
-│   ├── The existing note is still accurate
-│   │   └── → update_note: append your new learning under a new section
-│   └── The existing note is outdated or wrong
-│       └── → update_note: rewrite with correct information
-├── Found a RELATED but different note
-│   └── → create_note: new note, but use similar tags for discoverability
-└── No relevant notes found
-    └── → create_note: create from scratch
-```
-
-### Step 3: Before writing — check the plex schema
-
-Call `get_schema` (or `list_plexes`) to understand:
-- Which plex is the right target for this note
-- What `required_fields` must be included in `metadataJson`
-- What `optional_fields` are available
-- Whether the plex has a `note_template` you should follow
-
-If the plex has a note_template, **use it** — it exists to keep notes consistent.
-
-### Step 4: Write a good note
+### Step 3: Write a good note
 
 **Title — specific and searchable:**
 ```
@@ -316,6 +314,9 @@ Each note in the batch needs its own `plex`, `title`, `body`, `tagsJson`, and `m
 | Creating a plex without checking `list_plexes` | You might create a duplicate or near-duplicate collection | List first, create only if truly needed |
 | Overwriting a note body instead of appending | You lose the history of how understanding evolved | Append under a dated `## Update` section |
 | Ignoring search results because "I already know" | Past sessions may have found edge cases you haven't hit yet | Read the results — they're there for a reason |
+| **Finishing a task without writing a note** | **Knowledge is lost forever — no future session can benefit** | **Default to writing. Only skip if truly mechanical with zero learning** |
+| **Waiting until the end to write everything** | **You'll forget details, lose nuance, or run out of context** | **Write at natural checkpoints: root cause found, decision made, dead end hit** |
+| **Talking yourself out of writing ("too minor")** | **Small insights compound — today's "minor" note saves hours next month** | **If in doubt, write it. A short note beats no note** |
 
 ---
 
@@ -333,18 +334,25 @@ START OF SESSION
 │   ├── Nothing found → try synonyms/broader terms/ask_question
 │   └── Still nothing → proceed, but plan to contribute back
 │
-├── 4. Do the work
+├── 4. Do the work — WRITE AS YOU GO:
+│   ├── Found root cause of a bug? → write a note NOW
+│   ├── Made a decision between approaches? → write a note NOW
+│   ├── Hit a dead end and changed direction? → write a note NOW
+│   ├── Learned how something actually works? → write a note NOW
+│   └── Finished a meaningful subtask? → write a note NOW
 │
-├── 5. After completing: is this worth saving?
-│   ├── YES →
-│   │   ├── get_schema (check required fields)
+├── 5. After completing: any remaining knowledge to capture?
+│   ├── Default is YES — write unless it was purely mechanical
 │   │   ├── search_notes (check for existing note to update)
 │   │   ├── create_note or update_note
 │   │   └── Verify note was created successfully
-│   └── NO → done
+│   └── Skip ONLY if: purely mechanical change + zero investigation
+│       + no decisions made + universally known knowledge
 │
 END OF SESSION
 ```
+
+**Rule of thumb:** If you're unsure whether to write a note, write it. A mediocre note is infinitely more valuable than a lost insight.
 
 ---
 
