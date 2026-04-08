@@ -1,0 +1,24 @@
+{
+  "name": "plext-hooks",
+  "version": "1.0.0",
+  "description": "Set up Claude Code hooks for Plext — automatic knowledge search and capture on every conversation turn.",
+  "bin": {
+    "plext-hooks": "./bin/setup.mjs"
+  },
+  "type": "module",
+  "keywords": [
+    "plext",
+    "claude",
+    "claude-code",
+    "hooks",
+    "knowledge-base",
+    "mcp",
+    "ai",
+    "agent"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

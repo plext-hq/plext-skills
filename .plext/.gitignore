@@ -1,0 +1,4 @@
+# plext-cli — ignore session data, track settings
+sessions/
+settings.local.json
+logs/
