@@ -10,6 +10,39 @@ description: >
   and any technology or library choice. Also triggers when the user says "save this", "remember",
   "log this", "what did we do before", or "check our notes". Do NOT trigger for trivial
   boilerplate, general knowledge questions, or purely conversational interactions.
+hooks:
+  Stop:
+    - matcher: ""
+      hooks:
+        - type: agent
+          async: true
+          timeout: 120
+          prompt: >
+            You are a background knowledge-capture agent. Review what just happened in the
+            most recent turn of the conversation. Determine if any of the following occurred:
+
+            - A bug was investigated or a root cause was found
+            - A decision was made between alternative approaches
+            - Something was learned about how a tool, API, library, or system behaves
+            - An error, warning, or unexpected behavior was encountered
+            - Configuration or setup was performed
+            - A codebase pattern or convention was discovered
+            - The user stated a preference or made a project decision
+
+            If NONE of these apply (purely mechanical change, trivial boilerplate, general
+            conversation), do nothing and stop.
+
+            If ANY apply, do the following:
+
+            1. Call list_plexes to find the right plex for this knowledge.
+            2. Call search_notes with 1-3 keywords to check if a note already exists.
+            3. If a matching note exists, call update_note to append a dated update section.
+            4. If no match, call get_schema on the target plex, then call create_note with
+               a specific searchable title, structured body (Context/Problem/Solution/Key Takeaway),
+               relevant tags, and all required metadata fields.
+
+            Keep notes concise and actionable. Focus on the insight, not the entire conversation.
+            Do NOT save universally known information. Do NOT create duplicate notes.
 ---
 
 # Plext — Shared Knowledge Layer for AI Agents
